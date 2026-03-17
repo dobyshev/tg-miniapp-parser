@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TG Mini App - Парсер и Рассылка</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Шапка -->
+      <header class="header">
+        <h1>🔍 TG Parser & Mailing</h1>
+        <div class="user-info" id="userInfo"></div>
+      </header>
+
+      <!-- Tabs (вкладки) -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="parser">📊 Парсинг</button>
+        <button class="tab-btn" data-tab="mailing">📨 Рассылка</button>
+        <button class="tab-btn" data-tab="accounts">👥 Аккаунты</button>
+        <button class="tab-btn" data-tab="settings">⚙️ Настройки</button>
+      </div>
+
+      <!-- Контейнер для вкладок -->
+      <div class="tab-content">
+        <!-- Вкладка Парсинг -->
+        <div id="tab-parser" class="tab-pane active">
+          <div class="card">
+            <h2>🎯 Парсинг клиентов</h2>
+
+            <div class="form-group">
+              <label>Выберите аккаунт:</label>
+              <select id="parserAccountSelect" class="form-control">
+                <option value="">-- Выберите аккаунт --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Группы для парсинга (по одной на строку):</label>
+              <textarea
+                id="parserGroups"
+                class="form-control"
+                rows="3"
+                placeholder="python_jobs&#10;remote_w0rk&#10;startup_jobs"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Ключевые слова (по одному на строку):</label>
+              <textarea
+                id="parserKeywords"
+                class="form-control"
+                rows="3"
+                placeholder="нужен сайт&#10;сделать бота&#10;лендинг"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Лимит сообщений на группу:</label>
+              <input
+                type="number"
+                id="parserLimit"
+                class="form-control"
+                value="30"
+                min="10"
+                max="100"
+              />
+            </div>
+
+            <button id="startParserBtn" class="btn btn-primary">
+              ▶ Запустить парсинг
+            </button>
+          </div>
+
+          <div class="card" id="parserResults" style="display: none">
+            <h3>📋 Результаты парсинга</h3>
+            <div id="resultsList"></div>
+          </div>
+        </div>
+
+        <!-- Вкладка Рассылка -->
+        <div id="tab-mailing" class="tab-pane">
+          <div class="card">
+            <h2>📨 Массовая рассылка</h2>
+
+            <div class="form-group">
+              <label>Выберите аккаунт:</label>
+              <select id="mailingAccountSelect" class="form-control">
+                <option value="">-- Выберите аккаунт --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Группы для рассылки (по одной на строку):</label>
+              <textarea
+                id="mailingGroups"
+                class="form-control"
+                rows="3"
+                placeholder="python_jobs&#10;remote_w0rk"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label
+                >Текст сообщения (можно использовать {name} для имени
+                группы):</label
+              >
+              <textarea
+                id="mailingMessage"
+                class="form-control"
+                rows="4"
+                placeholder="Здравствуйте, {name}! Я разработчик..."
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Интервал (секунд):</label>
+              <input
+                type="number"
+                id="mailingInterval"
+                class="form-control"
+                value="30"
+                min="10"
+                max="300"
+              />
+            </div>
+
+            <button id="startMailingBtn" class="btn btn-primary">
+              ▶ Запустить рассылку
+            </button>
+          </div>
+
+          <div class="card" id="mailingLogs">
+            <h3>📋 Лог рассылки</h3>
+            <div id="mailingLogsList"></div>
+          </div>
+        </div>
+
+        <!-- Вкладка Аккаунты -->
+        <div id="tab-accounts" class="tab-pane">
+          <div class="card">
+            <h2>👥 Управление аккаунтами</h2>
+
+            <div class="form-group">
+              <label>Номер телефона (международный формат):</label>
+              <input
+                type="text"
+                id="accountPhone"
+                class="form-control"
+                placeholder="+79533888875"
+              />
+            </div>
+
+            <button id="addAccountBtn" class="btn btn-success">
+              ➕ Добавить аккаунт
+            </button>
+
+            <div
+              id="verificationSection"
+              style="display: none; margin-top: 20px"
+            >
+              <h3>🔐 Подтверждение</h3>
+              <div class="form-group">
+                <label>Код из Telegram:</label>
+                <input
+                  type="text"
+                  id="verificationCode"
+                  class="form-control"
+                  placeholder="12345"
+                />
+              </div>
+              <div class="form-group">
+                <label>Пароль 2FA (если есть):</label>
+                <input
+                  type="password"
+                  id="verificationPassword"
+                  class="form-control"
+                  placeholder="••••••"
+                />
+              </div>
+              <button id="verifyAccountBtn" class="btn btn-primary">
+                ✅ Подтвердить
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📱 Ваши аккаунты</h3>
+            <div id="accountsList"></div>
+          </div>
+        </div>
+
+        <!-- Вкладка Настройки -->
+        <div id="tab-settings" class="tab-pane">
+          <div class="card">
+            <h2>⚙️ Настройки</h2>
+
+            <h3>🔑 Ключевые слова по умолчанию</h3>
+            <textarea
+              id="settingsKeywords"
+              class="form-control"
+              rows="4"
+              placeholder="сайт&#10;бот&#10;приложение"
+            ></textarea>
+            <button
+              id="saveKeywordsBtn"
+              class="btn btn-primary"
+              style="margin-top: 10px"
+            >
+              💾 Сохранить
+            </button>
+
+            <h3 style="margin-top: 20px">
+              📌 Группы для парсинга по умолчанию
+            </h3>
+            <textarea
+              id="settingsGroups"
+              class="form-control"
+              rows="4"
+              placeholder="python_jobs&#10;remote_w0rk"
+            ></textarea>
+            <button
+              id="saveGroupsBtn"
+              class="btn btn-primary"
+              style="margin-top: 10px"
+            >
+              💾 Сохранить
+            </button>
+
+            <h3 style="margin-top: 20px">📋 Статистика</h3>
+            <div id="statsDisplay" class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-label">Всего клиентов:</span>
+                <span class="stat-value" id="statClients">0</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Отправлено сообщений:</span>
+                <span class="stat-value" id="statSent">0</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Активных аккаунтов:</span>
+                <span class="stat-value" id="statAccounts">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+  </body>
+</html>
